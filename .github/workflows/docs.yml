@@ -12,18 +12,16 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy-dsplib-docs
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout DSPlib
         uses: actions/checkout@v4
 
       - name: Install Doxygen and Graphviz
@@ -34,21 +32,29 @@ jobs:
           mkdir -p docs/doxygen
           doxygen Doxyfile
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Checkout perc17-website
+        uses: actions/checkout@v4
         with:
-          path: docs/doxygen/html
+          repository: perc-17/perc17-website
+          ref: main
+          path: website
+          ssh-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          persist-credentials: true
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Sync docs into perc17-website/dsplib/docs
+        run: |
+          mkdir -p website/dsplib/docs
+          rsync -a --delete docs/doxygen/html/ website/dsplib/docs/
+
+      - name: Commit and push documentation
+        working-directory: website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dsplib/docs
+          if git diff --cached --quiet; then
+            echo "No documentation changes to publish."
+            exit 0
+          fi
+          git commit -m "Update DSPlib docs (${GITHUB_SHA::7})"
+          git push origin main

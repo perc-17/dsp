@@ -12,7 +12,7 @@ ctest --test-dir build --output-on-failure
 
 ### Documentation
 
-API documentation is published via GitHub Pages at [aaronstrachardt.github.io/DSPlib](https://aaronstrachardt.github.io/DSPlib/).
+API documentation is published at [perc17.com/dsplib/docs](https://perc17.com/dsplib/docs/).
 
 To generate it locally (requires Doxygen and Graphviz):
 
