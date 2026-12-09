@@ -1,4 +1,4 @@
-# perc17::dsp
+# DSP
 
 A lightweight, header-only C++20 DSP library for learning DSP and building audio plugins.
 

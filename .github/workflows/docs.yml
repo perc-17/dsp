@@ -56,5 +56,5 @@ jobs:
             echo "No documentation changes to publish."
             exit 0
           fi
-          git commit -m "Update perc17::dsp docs (${GITHUB_SHA::7})"
+          git commit -m "Update DSP docs (${GITHUB_SHA::7})"
           git push origin main
