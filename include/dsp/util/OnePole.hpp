@@ -1,38 +1,80 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
+#include <concepts>
+#include <limits>
 
 namespace dsp {
 
-/// One-pole glide from current toward target.
+/// One-pole exponential smoother gliding from current toward target.
 ///
-/// next() applies current += (target - current) * coeff. coeff is 1 by default, so the first
-/// step reaches the target. The value settles exponentially and does not jump to the target
-/// while coeff is below 1.
-struct OnePole {
-    double current = 0.0; ///< Value returned by the latest next().
-    double target = 0.0;
-    double coeff = 1.0; ///< Blend per next(). 0 holds current, 1 reaches the target in one step.
+/// processSample() applies current += (target - current) * coeff. coeff is 1 by default, so
+/// the first step reaches the target immediately.
+template <std::floating_point Sample = float>
+class OnePole {
+public:
+    OnePole() noexcept = default;
 
-    /// Sets coeff from a time constant in seconds.
+    explicit OnePole(Sample initialValue) noexcept
+        : current_(initialValue), target_(initialValue) {}
+
+    /// Sets the smoothing coefficient from a time constant in seconds.
     ///
-    /// Each next() stands for step_samples audio samples, so the glide stays on that time
-    /// constant when next() is called less often than every sample. A non-positive seconds or
-    /// sample_rate snaps: coeff becomes 1.
-    /// @param step_samples Audio samples represented by one next(). Use a positive value.
-    void setTime(double seconds, double sample_rate, int step_samples) {
-        if (seconds <= 0.0 || sample_rate <= 0.0) {
-            coeff = 1.0;
+    /// Each processSample() call represents stepSamples audio samples, so the glide keeps its
+    /// time constant at control rate. Non-positive seconds, sampleRate, or stepSamples snaps
+    /// (coeff becomes 1).
+    void setTime(double seconds, double sampleRate, int stepSamples = 1) noexcept {
+        if (!std::isfinite(seconds) || !std::isfinite(sampleRate) || seconds <= 0.0 ||
+            sampleRate <= 0.0 || stepSamples <= 0) {
+            coeff_ = Sample {1};
             return;
         }
-        coeff = 1.0 - std::exp(-static_cast<double>(step_samples) / (seconds * sample_rate));
+        coeff_ = static_cast<Sample>(
+            1.0 - std::exp(-static_cast<double>(stepSamples) / (seconds * sampleRate)));
     }
 
-    /// Moves current one step toward target and returns it.
-    double next() {
-        current += (target - current) * coeff;
-        return current;
+    /// Sets the per-step blend coefficient directly, clamped to [0, 1].
+    void setCoeff(Sample coeff) noexcept {
+        coeff_ = std::clamp(coeff, Sample {0}, Sample {1});
     }
+
+    void setTarget(Sample target) noexcept { target_ = target; }
+
+    /// Jumps both current and target immediately to value.
+    void snap(Sample value) noexcept {
+        current_ = value;
+        target_ = value;
+    }
+
+    /// Jumps current immediately to target.
+    void snapToTarget() noexcept { current_ = target_; }
+
+    /// Resets current and target to 0. Smoothing coefficient stays unchanged.
+    void reset() noexcept {
+        current_ = Sample {0};
+        target_ = Sample {0};
+    }
+
+    /// Advances current one step toward target and returns it.
+    [[nodiscard]] Sample processSample() noexcept {
+        const Sample diff = target_ - current_;
+        if (std::abs(diff) < std::numeric_limits<Sample>::min()) {
+            current_ = target_;
+            return current_;
+        }
+        current_ += diff * coeff_;
+        return current_;
+    }
+
+    [[nodiscard]] Sample current() const noexcept { return current_; }
+    [[nodiscard]] Sample target() const noexcept { return target_; }
+    [[nodiscard]] Sample coeff() const noexcept { return coeff_; }
+
+private:
+    Sample current_ {0};
+    Sample target_ {0};
+    Sample coeff_ {1};
 };
 
 } // namespace dsp

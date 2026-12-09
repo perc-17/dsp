@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../filter/FilterDesign.hpp"
+#include "dsp/filter/Biquad.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -9,18 +9,20 @@
 
 namespace dsp {
 
-/// Cascade magnitude in dB. |H|² is a quadratic in cos(ω), so each frequency needs one cosine.
-/// An empty cascade is 0 dB.
-[[nodiscard]] inline double cascadeMagnitudeDb(std::span<const filter::BiquadCoefficients> sections,
-                                               double freqHz,
-                                               double sampleRate) noexcept {
-    if (sections.empty()) {
+/// Cascade magnitude response in dB at freqHz for the given sampleRate.
+///
+/// |H|^2 is a quadratic in cos(w), so each frequency requires a single cosine evaluation.
+/// An empty cascade or non-positive sampleRate returns 0 dB.
+[[nodiscard]] inline double cascadeMagnitudeDb(std::span<const BiquadCoefficients> sections,
+                                               double sampleRate,
+                                               double freqHz) noexcept {
+    if (sections.empty() || !std::isfinite(sampleRate) || sampleRate <= 0.0) {
         return 0.0;
     }
 
     const double c = std::cos(2.0 * std::numbers::pi * freqHz / sampleRate);
     const double c2 = c * c;
-    const auto power = [c, c2](const auto& k) {
+    const auto power = [c, c2](const auto& k) noexcept {
         return (k[0] * k[0] + k[1] * k[1] + k[2] * k[2] - 2.0 * k[0] * k[2]) +
                2.0 * (k[0] * k[1] + k[1] * k[2]) * c + 4.0 * k[0] * k[2] * c2;
     };

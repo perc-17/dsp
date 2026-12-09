@@ -9,6 +9,12 @@
 
 namespace {
 
+using dsp::Biquad;
+using dsp::FilterChain;
+using dsp::filter::BiquadCoefficients;
+using dsp::filter::DesignedBand;
+using dsp::filter::FilterType;
+
 constexpr double kSampleRate = 48000.0;
 constexpr double kCutoff = 1000.0;
 constexpr double kQ = 1.0 / std::numbers::sqrt2;
@@ -47,7 +53,7 @@ double steadySineGain(Filter& filter, double frequency) {
     const int measured = period * 40;
 
     for (int n = 0; n < warmup; ++n) {
-        filter.processSample(std::sin(omega * n));
+        (void)filter.processSample(std::sin(omega * n));
     }
 
     double sum_sin = 0.0;
@@ -64,7 +70,7 @@ double steadySineGain(Filter& filter, double frequency) {
 
 testing::AssertionResult invalidArgument(const char* expected_message, auto&& design) {
     try {
-        design();
+        (void)design();
     } catch (const std::invalid_argument& error) {
         if (std::string_view(error.what()) != expected_message) {
             return testing::AssertionFailure()
@@ -81,9 +87,9 @@ testing::AssertionResult invalidArgument(const char* expected_message, auto&& de
 } // namespace
 
 TEST(FilterDesign, Lowpass) {
-    Biquad dc = filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
-    Biquad cutoff = filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
-    Biquad nyquist = filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    auto dc = dsp::filter::biquad<double>(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    auto cutoff = dsp::filter::biquad<double>(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    auto nyquist = dsp::filter::biquad<double>(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -91,9 +97,9 @@ TEST(FilterDesign, Lowpass) {
 }
 
 TEST(FilterDesign, Highpass) {
-    Biquad dc = filter::biquad(filter::FilterType::Highpass, kSampleRate, kCutoff, kQ);
-    Biquad cutoff = filter::biquad(filter::FilterType::Highpass, kSampleRate, kCutoff, kQ);
-    Biquad nyquist = filter::biquad(filter::FilterType::Highpass, kSampleRate, kCutoff, kQ);
+    auto dc = dsp::filter::biquad<double>(FilterType::Highpass, kSampleRate, kCutoff, kQ);
+    auto cutoff = dsp::filter::biquad<double>(FilterType::Highpass, kSampleRate, kCutoff, kQ);
+    auto nyquist = dsp::filter::biquad<double>(FilterType::Highpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(dc), 0.0, kTolerance);
     EXPECT_NEAR(steadySineGain(cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -101,9 +107,9 @@ TEST(FilterDesign, Highpass) {
 }
 
 TEST(FilterDesign, Bandpass) {
-    Biquad dc = filter::biquad(filter::FilterType::Bandpass, kSampleRate, kCutoff, kQ);
-    Biquad center = filter::biquad(filter::FilterType::Bandpass, kSampleRate, kCutoff, 2.0);
-    Biquad nyquist = filter::biquad(filter::FilterType::Bandpass, kSampleRate, kCutoff, kQ);
+    auto dc = dsp::filter::biquad<double>(FilterType::Bandpass, kSampleRate, kCutoff, kQ);
+    auto center = dsp::filter::biquad<double>(FilterType::Bandpass, kSampleRate, kCutoff, 2.0);
+    auto nyquist = dsp::filter::biquad<double>(FilterType::Bandpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(dc), 0.0, kTolerance);
     EXPECT_NEAR(steadySineGain(center, kCutoff), 1.0, kTolerance);
@@ -111,9 +117,9 @@ TEST(FilterDesign, Bandpass) {
 }
 
 TEST(FilterDesign, Notch) {
-    Biquad dc = filter::biquad(filter::FilterType::Notch, kSampleRate, kCutoff, kQ);
-    Biquad center = filter::biquad(filter::FilterType::Notch, kSampleRate, kCutoff, kQ);
-    Biquad nyquist = filter::biquad(filter::FilterType::Notch, kSampleRate, kCutoff, kQ);
+    auto dc = dsp::filter::biquad<double>(FilterType::Notch, kSampleRate, kCutoff, kQ);
+    auto center = dsp::filter::biquad<double>(FilterType::Notch, kSampleRate, kCutoff, kQ);
+    auto nyquist = dsp::filter::biquad<double>(FilterType::Notch, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(center, kCutoff), 0.0, kTolerance);
@@ -121,9 +127,9 @@ TEST(FilterDesign, Notch) {
 }
 
 TEST(FilterDesign, Allpass) {
-    Biquad dc = filter::biquad(filter::FilterType::Allpass, kSampleRate, kCutoff, kQ);
-    Biquad center = filter::biquad(filter::FilterType::Allpass, kSampleRate, kCutoff, kQ);
-    Biquad nyquist = filter::biquad(filter::FilterType::Allpass, kSampleRate, kCutoff, kQ);
+    auto dc = dsp::filter::biquad<double>(FilterType::Allpass, kSampleRate, kCutoff, kQ);
+    auto center = dsp::filter::biquad<double>(FilterType::Allpass, kSampleRate, kCutoff, kQ);
+    auto nyquist = dsp::filter::biquad<double>(FilterType::Allpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(center, kCutoff), 1.0, kTolerance);
@@ -132,9 +138,11 @@ TEST(FilterDesign, Allpass) {
 
 TEST(FilterDesign, Peaking) {
     const double boosted = linearGain(kDbGain);
-    Biquad dc = filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
-    Biquad center = filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
-    Biquad nyquist = filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
+    auto dc = dsp::filter::biquad<double>(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
+    auto center =
+        dsp::filter::biquad<double>(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
+    auto nyquist =
+        dsp::filter::biquad<double>(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(center, kCutoff), boosted, kTolerance);
@@ -143,9 +151,9 @@ TEST(FilterDesign, Peaking) {
 
 TEST(FilterDesign, LowShelf) {
     const double boosted = linearGain(kDbGain);
-    Biquad dc = filter::biquad(filter::FilterType::LowShelf, kSampleRate, kCutoff, kQ, kDbGain);
-    Biquad nyquist =
-        filter::biquad(filter::FilterType::LowShelf, kSampleRate, kCutoff, kQ, kDbGain);
+    auto dc = dsp::filter::biquad<double>(FilterType::LowShelf, kSampleRate, kCutoff, kQ, kDbGain);
+    auto nyquist =
+        dsp::filter::biquad<double>(FilterType::LowShelf, kSampleRate, kCutoff, kQ, kDbGain);
 
     EXPECT_NEAR(steadyDc(dc), boosted, kTolerance);
     EXPECT_NEAR(steadyNyquist(nyquist), 1.0, kTolerance);
@@ -153,9 +161,9 @@ TEST(FilterDesign, LowShelf) {
 
 TEST(FilterDesign, HighShelf) {
     const double boosted = linearGain(kDbGain);
-    Biquad dc = filter::biquad(filter::FilterType::HighShelf, kSampleRate, kCutoff, kQ, kDbGain);
-    Biquad nyquist =
-        filter::biquad(filter::FilterType::HighShelf, kSampleRate, kCutoff, kQ, kDbGain);
+    auto dc = dsp::filter::biquad<double>(FilterType::HighShelf, kSampleRate, kCutoff, kQ, kDbGain);
+    auto nyquist =
+        dsp::filter::biquad<double>(FilterType::HighShelf, kSampleRate, kCutoff, kQ, kDbGain);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadyNyquist(nyquist), boosted, kTolerance);
@@ -163,12 +171,12 @@ TEST(FilterDesign, HighShelf) {
 
 TEST(FilterDesign, NegativeGain) {
     const double cut = linearGain(-kDbGain);
-    Biquad peaking =
-        filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, -kDbGain);
-    Biquad low_shelf =
-        filter::biquad(filter::FilterType::LowShelf, kSampleRate, kCutoff, kQ, -kDbGain);
-    Biquad high_shelf =
-        filter::biquad(filter::FilterType::HighShelf, kSampleRate, kCutoff, kQ, -kDbGain);
+    auto peaking =
+        dsp::filter::biquad<double>(FilterType::Peaking, kSampleRate, kCutoff, kQ, -kDbGain);
+    auto low_shelf =
+        dsp::filter::biquad<double>(FilterType::LowShelf, kSampleRate, kCutoff, kQ, -kDbGain);
+    auto high_shelf =
+        dsp::filter::biquad<double>(FilterType::HighShelf, kSampleRate, kCutoff, kQ, -kDbGain);
 
     EXPECT_NEAR(steadySineGain(peaking, kCutoff), cut, kTolerance);
     EXPECT_NEAR(steadyDc(low_shelf), cut, kTolerance);
@@ -176,9 +184,9 @@ TEST(FilterDesign, NegativeGain) {
 }
 
 TEST(FilterDesign, FirstOrderLowpass) {
-    Biquad dc = filter::firstOrderLowpass(kSampleRate, kCutoff);
-    Biquad cutoff = filter::firstOrderLowpass(kSampleRate, kCutoff);
-    Biquad nyquist = filter::firstOrderLowpass(kSampleRate, kCutoff);
+    auto dc = dsp::filter::firstOrderLowpass<double>(kSampleRate, kCutoff);
+    auto cutoff = dsp::filter::firstOrderLowpass<double>(kSampleRate, kCutoff);
+    auto nyquist = dsp::filter::firstOrderLowpass<double>(kSampleRate, kCutoff);
 
     EXPECT_NEAR(steadyDc(dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -186,9 +194,9 @@ TEST(FilterDesign, FirstOrderLowpass) {
 }
 
 TEST(FilterDesign, FirstOrderHighpass) {
-    Biquad dc = filter::firstOrderHighpass(kSampleRate, kCutoff);
-    Biquad cutoff = filter::firstOrderHighpass(kSampleRate, kCutoff);
-    Biquad nyquist = filter::firstOrderHighpass(kSampleRate, kCutoff);
+    auto dc = dsp::filter::firstOrderHighpass<double>(kSampleRate, kCutoff);
+    auto cutoff = dsp::filter::firstOrderHighpass<double>(kSampleRate, kCutoff);
+    auto nyquist = dsp::filter::firstOrderHighpass<double>(kSampleRate, kCutoff);
 
     EXPECT_NEAR(steadyDc(dc), 0.0, kTolerance);
     EXPECT_NEAR(steadySineGain(cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -196,17 +204,18 @@ TEST(FilterDesign, FirstOrderHighpass) {
 }
 
 TEST(FilterDesign, FirstOrderCoeffsMatchConvenience) {
-    const auto lowpass_coeffs = filter::firstOrderLowpassCoeffs(kSampleRate, kCutoff);
-    Biquad from_coeffs(lowpass_coeffs.b, lowpass_coeffs.a);
-    Biquad convenience = filter::firstOrderLowpass(kSampleRate, kCutoff);
+    const auto lowpass_coeffs = dsp::filter::firstOrderLowpassCoeffs(kSampleRate, kCutoff);
+    Biquad<double> from_coeffs(lowpass_coeffs);
+    Biquad<double> convenience = dsp::filter::firstOrderLowpass<double>(kSampleRate, kCutoff);
 
     EXPECT_NEAR(steadyDc(from_coeffs), steadyDc(convenience), kTolerance);
     EXPECT_NEAR(
         steadySineGain(from_coeffs, kCutoff), steadySineGain(convenience, kCutoff), kTolerance);
 
-    const auto highpass_coeffs = filter::firstOrderHighpassCoeffs(kSampleRate, kCutoff);
-    Biquad highpass_from_coeffs(highpass_coeffs.b, highpass_coeffs.a);
-    Biquad highpass_convenience = filter::firstOrderHighpass(kSampleRate, kCutoff);
+    const auto highpass_coeffs = dsp::filter::firstOrderHighpassCoeffs(kSampleRate, kCutoff);
+    Biquad<double> highpass_from_coeffs(highpass_coeffs);
+    Biquad<double> highpass_convenience =
+        dsp::filter::firstOrderHighpass<double>(kSampleRate, kCutoff);
 
     EXPECT_NEAR(steadyDc(highpass_from_coeffs), steadyDc(highpass_convenience), kTolerance);
     EXPECT_NEAR(steadySineGain(highpass_from_coeffs, kCutoff),
@@ -215,26 +224,31 @@ TEST(FilterDesign, FirstOrderCoeffsMatchConvenience) {
 }
 
 TEST(FilterDesign, FirstOrderInvalidParameters) {
-    EXPECT_TRUE(
-        invalidArgument("Invalid sample rate.", [] { filter::firstOrderLowpass(0.0, kCutoff); }));
     EXPECT_TRUE(invalidArgument("Invalid sample rate.",
-                                [] { filter::firstOrderHighpass(-kSampleRate, kCutoff); }));
+                                [] { return dsp::filter::firstOrderLowpass(0.0, kCutoff); }));
+    EXPECT_TRUE(invalidArgument(
+        "Invalid sample rate.",
+        [] { return dsp::filter::firstOrderHighpass(-kSampleRate, kCutoff); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
-                                [] { filter::firstOrderLowpass(kSampleRate, 0.0); }));
+                                [] { return dsp::filter::firstOrderLowpass(kSampleRate, 0.0); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::firstOrderHighpass(kSampleRate, kSampleRate / 2.0);
+        return dsp::filter::firstOrderHighpass(kSampleRate, kSampleRate / 2.0);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::firstOrderHighpassCoeffs(kSampleRate, std::numeric_limits<double>::quiet_NaN());
+        return dsp::filter::firstOrderHighpassCoeffs(
+            kSampleRate, std::numeric_limits<double>::quiet_NaN());
     }));
 }
 
 TEST(FilterDesign, ButterworthLowpassOrder2) {
-    FilterChain butter_dc = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    FilterChain butter_cutoff = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    FilterChain butter_nyquist = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    FilterChain butter_cmp = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    Biquad rbj = filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    FilterChain<double> butter_dc = dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_cutoff =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_nyquist =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_cmp =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    Biquad<double> rbj = dsp::filter::biquad<double>(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(butter_dc), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(butter_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -243,37 +257,45 @@ TEST(FilterDesign, ButterworthLowpassOrder2) {
 }
 
 TEST(FilterDesign, ButterworthHighpassOrder2) {
-    FilterChain butter = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
-    Biquad rbj = filter::biquad(filter::FilterType::Highpass, kSampleRate, kCutoff, kQ);
+    FilterChain<double> butter = dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
+    Biquad<double> rbj =
+        dsp::filter::biquad<double>(FilterType::Highpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(butter), 0.0, kTolerance);
 
-    FilterChain butter_cutoff = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_cutoff =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
     EXPECT_NEAR(steadySineGain(butter_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
 
-    FilterChain butter_nyquist = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_nyquist =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
     EXPECT_NEAR(steadyNyquist(butter_nyquist), 1.0, kTolerance);
 
-    FilterChain butter_cmp = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_cmp =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
     EXPECT_NEAR(steadySineGain(butter_cmp, kCutoff), steadySineGain(rbj, kCutoff), kTolerance);
 }
 
 TEST(FilterDesign, ButterworthOrder4SteeperThanOrder2) {
     const double stop = 2.0 * kCutoff;
 
-    FilterChain lp2 = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    FilterChain lp4 = filter::butterworthLowpass(kSampleRate, kCutoff, 4);
-    FilterChain lp2_cutoff = filter::butterworthLowpass(kSampleRate, kCutoff, 2);
-    FilterChain lp4_cutoff = filter::butterworthLowpass(kSampleRate, kCutoff, 4);
+    FilterChain<double> lp2 = dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> lp4 = dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 4);
+    FilterChain<double> lp2_cutoff =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> lp4_cutoff =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 4);
 
     EXPECT_NEAR(steadySineGain(lp2_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
     EXPECT_NEAR(steadySineGain(lp4_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
     EXPECT_LT(steadySineGain(lp4, stop), steadySineGain(lp2, stop));
 
-    FilterChain hp2 = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
-    FilterChain hp4 = filter::butterworthHighpass(kSampleRate, kCutoff, 4);
-    FilterChain hp2_cutoff = filter::butterworthHighpass(kSampleRate, kCutoff, 2);
-    FilterChain hp4_cutoff = filter::butterworthHighpass(kSampleRate, kCutoff, 4);
+    FilterChain<double> hp2 = dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> hp4 = dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 4);
+    FilterChain<double> hp2_cutoff =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> hp4_cutoff =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 4);
     const double below = 0.5 * kCutoff;
 
     EXPECT_NEAR(steadySineGain(hp2_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -282,17 +304,21 @@ TEST(FilterDesign, ButterworthOrder4SteeperThanOrder2) {
 }
 
 TEST(FilterDesign, ButterworthOrder3) {
-    FilterChain lp = filter::butterworthLowpass(kSampleRate, kCutoff, 3);
-    FilterChain lp_cutoff = filter::butterworthLowpass(kSampleRate, kCutoff, 3);
-    FilterChain lp_nyquist = filter::butterworthLowpass(kSampleRate, kCutoff, 3);
+    FilterChain<double> lp = dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 3);
+    FilterChain<double> lp_cutoff =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 3);
+    FilterChain<double> lp_nyquist =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 3);
 
     EXPECT_NEAR(steadyDc(lp), 1.0, kTolerance);
     EXPECT_NEAR(steadySineGain(lp_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
     EXPECT_NEAR(steadyNyquist(lp_nyquist), 0.0, kTolerance);
 
-    FilterChain hp = filter::butterworthHighpass(kSampleRate, kCutoff, 3);
-    FilterChain hp_cutoff = filter::butterworthHighpass(kSampleRate, kCutoff, 3);
-    FilterChain hp_nyquist = filter::butterworthHighpass(kSampleRate, kCutoff, 3);
+    FilterChain<double> hp = dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 3);
+    FilterChain<double> hp_cutoff =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 3);
+    FilterChain<double> hp_nyquist =
+        dsp::filter::butterworthHighpass<double>(kSampleRate, kCutoff, 3);
 
     EXPECT_NEAR(steadyDc(hp), 0.0, kTolerance);
     EXPECT_NEAR(steadySineGain(hp_cutoff, kCutoff), 1.0 / std::numbers::sqrt2, kTolerance);
@@ -300,30 +326,32 @@ TEST(FilterDesign, ButterworthOrder3) {
 }
 
 TEST(FilterDesign, ButterworthInvalidOrder) {
-    EXPECT_TRUE(invalidArgument("Invalid order.",
-                                [] { filter::butterworthLowpass(kSampleRate, kCutoff, 0); }));
-    EXPECT_TRUE(invalidArgument("Invalid order.",
-                                [] { filter::butterworthHighpass(kSampleRate, kCutoff, -1); }));
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.",
-                                [] { filter::butterworthLowpass(0.0, kCutoff, 2); }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
-                                [] { filter::butterworthHighpass(kSampleRate, 0.0, 4); }));
+    EXPECT_TRUE(invalidArgument(
+        "Invalid order.", [] { return dsp::filter::butterworthLowpass(kSampleRate, kCutoff, 0); }));
+    EXPECT_TRUE(invalidArgument("Invalid order.", [] {
+        return dsp::filter::butterworthHighpass(kSampleRate, kCutoff, -1);
+    }));
+    EXPECT_TRUE(invalidArgument(
+        "Invalid sample rate.", [] { return dsp::filter::butterworthLowpass(0.0, kCutoff, 2); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
+        return dsp::filter::butterworthHighpass(kSampleRate, 0.0, 4);
+    }));
 }
 
 TEST(FilterDesign, InvalidSampleRate) {
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::biquad(filter::FilterType::Lowpass, 0.0, kCutoff, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, 0.0, kCutoff, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::biquad(filter::FilterType::Lowpass, -kSampleRate, kCutoff, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, -kSampleRate, kCutoff, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::biquad(
-            filter::FilterType::Lowpass, std::numeric_limits<double>::quiet_NaN(), kCutoff, kQ);
+        return dsp::filter::biquad(
+            FilterType::Lowpass, std::numeric_limits<double>::quiet_NaN(), kCutoff, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::biquad(
-            filter::FilterType::Lowpass, std::numeric_limits<double>::infinity(), kCutoff, kQ);
+        return dsp::filter::biquad(
+            FilterType::Lowpass, std::numeric_limits<double>::infinity(), kCutoff, kQ);
     }));
 }
 
@@ -331,50 +359,46 @@ TEST(FilterDesign, InvalidCutoff) {
     const double nyquist = kSampleRate / 2.0;
 
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, 0.0, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, 0.0, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, -100.0, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, -100.0, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [&] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, nyquist, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, nyquist, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [&] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, nyquist + 1.0, kQ);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, nyquist + 1.0, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::biquad(
-            filter::FilterType::Lowpass, kSampleRate, std::numeric_limits<double>::quiet_NaN(), kQ);
+        return dsp::filter::biquad(
+            FilterType::Lowpass, kSampleRate, std::numeric_limits<double>::quiet_NaN(), kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::biquad(
-            filter::FilterType::Lowpass, kSampleRate, std::numeric_limits<double>::infinity(), kQ);
+        return dsp::filter::biquad(
+            FilterType::Lowpass, kSampleRate, std::numeric_limits<double>::infinity(), kQ);
     }));
-    EXPECT_NO_THROW(
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, std::nextafter(nyquist, 0.0), kQ));
+    EXPECT_NO_THROW((void)dsp::filter::biquad(
+        FilterType::Lowpass, kSampleRate, std::nextafter(nyquist, 0.0), kQ));
 }
 
 TEST(FilterDesign, InvalidQ) {
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, 0.0);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, kCutoff, 0.0);
     }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, -1.0);
+        return dsp::filter::biquad(FilterType::Lowpass, kSampleRate, kCutoff, -1.0);
     }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::Lowpass,
-                       kSampleRate,
-                       kCutoff,
-                       std::numeric_limits<double>::quiet_NaN());
+        return dsp::filter::biquad(
+            FilterType::Lowpass, kSampleRate, kCutoff, std::numeric_limits<double>::quiet_NaN());
     }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::Lowpass,
-                       kSampleRate,
-                       kCutoff,
-                       std::numeric_limits<double>::infinity());
+        return dsp::filter::biquad(
+            FilterType::Lowpass, kSampleRate, kCutoff, std::numeric_limits<double>::infinity());
     }));
-    EXPECT_NO_THROW(filter::biquad(
-        filter::FilterType::Lowpass, kSampleRate, kCutoff, std::numeric_limits<double>::min()));
+    EXPECT_NO_THROW((void)dsp::filter::biquad(
+        FilterType::Lowpass, kSampleRate, kCutoff, std::numeric_limits<double>::min()));
 }
 
 TEST(FilterDesign, InvalidGain) {
@@ -386,40 +410,38 @@ TEST(FilterDesign, InvalidGain) {
 
     for (const double gain : gains) {
         EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, gain);
+            return dsp::filter::biquad(FilterType::Peaking, kSampleRate, kCutoff, kQ, gain);
         }));
         EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::biquad(filter::FilterType::LowShelf, kSampleRate, kCutoff, kQ, gain);
+            return dsp::filter::biquad(FilterType::LowShelf, kSampleRate, kCutoff, kQ, gain);
         }));
         EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::biquad(filter::FilterType::HighShelf, kSampleRate, kCutoff, kQ, gain);
+            return dsp::filter::biquad(FilterType::HighShelf, kSampleRate, kCutoff, kQ, gain);
         }));
     }
 
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::biquad(filter::FilterType::Peaking,
-                       0.0,
-                       kCutoff,
-                       kQ,
-                       std::numeric_limits<double>::quiet_NaN());
+        return dsp::filter::biquad(
+            FilterType::Peaking, 0.0, kCutoff, kQ, std::numeric_limits<double>::quiet_NaN());
     }));
 }
 
 TEST(FilterDesign, CoeffsMatchConvenienceBiquad) {
     const auto lowpass_coeffs =
-        filter::biquadCoeffs(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
-    Biquad from_coeffs(lowpass_coeffs.b, lowpass_coeffs.a);
-    Biquad convenience = filter::biquad(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+        dsp::filter::biquadCoeffs(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    Biquad<double> from_coeffs(lowpass_coeffs);
+    Biquad<double> convenience =
+        dsp::filter::biquad<double>(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
 
     EXPECT_NEAR(steadyDc(from_coeffs), steadyDc(convenience), kTolerance);
     EXPECT_NEAR(
         steadySineGain(from_coeffs, kCutoff), steadySineGain(convenience, kCutoff), kTolerance);
 
     const auto peaking_coeffs =
-        filter::biquadCoeffs(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
-    Biquad peaking_from_coeffs(peaking_coeffs.b, peaking_coeffs.a);
-    Biquad peaking_convenience =
-        filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
+        dsp::filter::biquadCoeffs(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
+    Biquad<double> peaking_from_coeffs(peaking_coeffs);
+    Biquad<double> peaking_convenience =
+        dsp::filter::biquad<double>(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain);
 
     EXPECT_NEAR(steadySineGain(peaking_from_coeffs, kCutoff),
                 steadySineGain(peaking_convenience, kCutoff),
@@ -427,32 +449,31 @@ TEST(FilterDesign, CoeffsMatchConvenienceBiquad) {
 }
 
 TEST(FilterDesign, EveryDesignRejectsZeroQ) {
-    const filter::FilterType types[] = {
-        filter::FilterType::Lowpass,
-        filter::FilterType::Highpass,
-        filter::FilterType::Bandpass,
-        filter::FilterType::Allpass,
-        filter::FilterType::Notch,
+    const FilterType types[] = {
+        FilterType::Lowpass,
+        FilterType::Highpass,
+        FilterType::Bandpass,
+        FilterType::Allpass,
+        FilterType::Notch,
     };
 
-    for (const filter::FilterType type : types) {
+    for (const FilterType type : types) {
         EXPECT_TRUE(invalidArgument("Invalid Q value.",
-                                    [&] { filter::biquad(type, kSampleRate, kCutoff, 0.0); }));
+                                    [&] { return dsp::filter::biquad(type, kSampleRate, kCutoff, 0.0); }));
     }
 
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::Peaking, kSampleRate, kCutoff, 0.0, kDbGain);
+        return dsp::filter::biquad(FilterType::Peaking, kSampleRate, kCutoff, 0.0, kDbGain);
     }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::LowShelf, kSampleRate, kCutoff, 0.0, kDbGain);
+        return dsp::filter::biquad(FilterType::LowShelf, kSampleRate, kCutoff, 0.0, kDbGain);
     }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::biquad(filter::FilterType::HighShelf, kSampleRate, kCutoff, 0.0, kDbGain);
+        return dsp::filter::biquad(FilterType::HighShelf, kSampleRate, kCutoff, 0.0, kDbGain);
     }));
 }
 
-void expectSameCoefficients(const filter::BiquadCoefficients& actual,
-                            const filter::BiquadCoefficients& expected) {
+void expectSameCoefficients(const BiquadCoefficients& actual, const BiquadCoefficients& expected) {
     for (std::size_t i = 0; i < actual.b.size(); ++i) {
         EXPECT_NEAR(actual.b[i], expected.b[i], kTolerance);
         EXPECT_NEAR(actual.a[i], expected.a[i], kTolerance);
@@ -460,57 +481,66 @@ void expectSameCoefficients(const filter::BiquadCoefficients& actual,
 }
 
 TEST(FilterDesign, DesignBandPeakingIsOneStage) {
-    const filter::DesignedBand designed =
-        filter::designBand(filter::FilterType::Peaking, 4, kSampleRate, kCutoff, kQ, kDbGain);
+    const DesignedBand designed =
+        dsp::filter::designBand(FilterType::Peaking, 4, kSampleRate, kCutoff, kQ, kDbGain);
 
-    EXPECT_EQ(designed.stage_count, 1);
+    EXPECT_EQ(designed.stageCount, 1U);
+    EXPECT_EQ(designed.span().size(), 1U);
     expectSameCoefficients(
         designed.stages[0],
-        filter::biquadCoeffs(filter::FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain));
+        dsp::filter::biquadCoeffs(FilterType::Peaking, kSampleRate, kCutoff, kQ, kDbGain));
 }
 
 TEST(FilterDesign, DesignBandLowpassOrder4HasTwoStages) {
-    const filter::DesignedBand designed =
-        filter::designBand(filter::FilterType::Lowpass, 4, kSampleRate, kCutoff, kQ);
+    const DesignedBand designed =
+        dsp::filter::designBand(FilterType::Lowpass, 4, kSampleRate, kCutoff, kQ);
 
-    EXPECT_EQ(designed.stage_count, 2);
+    EXPECT_EQ(designed.stageCount, 2U);
     expectSameCoefficients(designed.stages[0],
-                           filter::biquadCoeffs(filter::FilterType::Lowpass,
-                                                kSampleRate,
-                                                kCutoff,
-                                                1.0 / (2.0 * std::sin(std::numbers::pi / 8.0))));
+                           dsp::filter::biquadCoeffs(FilterType::Lowpass,
+                                                     kSampleRate,
+                                                     kCutoff,
+                                                     1.0 / (2.0 * std::sin(std::numbers::pi / 8.0))));
     expectSameCoefficients(
         designed.stages[1],
-        filter::biquadCoeffs(filter::FilterType::Lowpass,
-                             kSampleRate,
-                             kCutoff,
-                             1.0 / (2.0 * std::sin(3.0 * std::numbers::pi / 8.0))));
+        dsp::filter::biquadCoeffs(FilterType::Lowpass,
+                                  kSampleRate,
+                                  kCutoff,
+                                  1.0 / (2.0 * std::sin(3.0 * std::numbers::pi / 8.0))));
 }
 
 TEST(FilterDesign, DesignBandLowpassOrder2MatchesButterworthQ) {
-    const filter::DesignedBand designed =
-        filter::designBand(filter::FilterType::Lowpass, 2, kSampleRate, kCutoff, 12.0);
+    const DesignedBand designed =
+        dsp::filter::designBand(FilterType::Lowpass, 2, kSampleRate, kCutoff, 12.0);
 
-    EXPECT_EQ(designed.stage_count, 1);
+    EXPECT_EQ(designed.stageCount, 1U);
     expectSameCoefficients(
         designed.stages[0],
-        filter::biquadCoeffs(filter::FilterType::Lowpass, kSampleRate, kCutoff, kQ));
+        dsp::filter::biquadCoeffs(FilterType::Lowpass, kSampleRate, kCutoff, kQ));
 }
 
 TEST(FilterDesign, DesignBandOddHighpassStartsWithFirstOrder) {
-    const filter::DesignedBand designed =
-        filter::designBand(filter::FilterType::Highpass, 3, kSampleRate, kCutoff, kQ);
+    const DesignedBand designed =
+        dsp::filter::designBand(FilterType::Highpass, 3, kSampleRate, kCutoff, kQ);
 
-    EXPECT_EQ(designed.stage_count, 2);
+    EXPECT_EQ(designed.stageCount, 2U);
     expectSameCoefficients(designed.stages[0],
-                           filter::firstOrderHighpassCoeffs(kSampleRate, kCutoff));
+                           dsp::filter::firstOrderHighpassCoeffs(kSampleRate, kCutoff));
 }
 
 TEST(FilterDesign, DesignBandRejectsAnImpossibleOrder) {
     EXPECT_TRUE(invalidArgument("Invalid filter order.", [] {
-        filter::designBand(filter::FilterType::Lowpass, 0, kSampleRate, kCutoff, kQ);
+        return dsp::filter::designBand(FilterType::Lowpass, 0, kSampleRate, kCutoff, kQ);
     }));
     EXPECT_TRUE(invalidArgument("Invalid filter order.", [] {
-        filter::designBand(filter::FilterType::Lowpass, 9, kSampleRate, kCutoff, kQ);
+        return dsp::filter::designBand(FilterType::Lowpass, 9, kSampleRate, kCutoff, kQ);
     }));
+}
+
+TEST(FilterDesign, DefaultFactoriesReturnFloatFilters) {
+    dsp::Biquad<> lp = dsp::filter::biquad(FilterType::Lowpass, kSampleRate, kCutoff, kQ);
+    dsp::FilterChain<> bw = dsp::filter::butterworthLowpass(kSampleRate, kCutoff, 4);
+    EXPECT_EQ(bw.size(), 2U);
+    EXPECT_TRUE(std::isfinite(lp.processSample(1.0f)));
+    EXPECT_TRUE(std::isfinite(bw.processSample(1.0f)));
 }

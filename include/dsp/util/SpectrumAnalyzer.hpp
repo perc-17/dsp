@@ -1,22 +1,28 @@
 #pragma once
 
-#include "FFT.hpp"
+#include "dsp/util/FFT.hpp"
+#include "dsp/util/Math.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <complex>
+#include <cstddef>
 #include <numbers>
 #include <span>
 
 namespace dsp {
 
+/// Hann-windowed FFT spectrum analyzer with instant attack and exponential release.
 template <std::size_t FFTSize = 2048>
 class SpectrumAnalyzer {
-    static_assert((FFTSize & (FFTSize - 1)) == 0, "FFTSize must be a power of two");
+    static_assert(FFTSize >= 2 && (FFTSize & (FFTSize - 1)) == 0,
+                  "FFTSize must be a power of two >= 2");
 
 public:
+    static constexpr std::size_t fftSize = FFTSize;
     static constexpr std::size_t numBins = FFTSize / 2;
+    static constexpr float noiseFloorDb = -120.0f;
 
     SpectrumAnalyzer() noexcept {
         for (std::size_t n = 0; n < FFTSize; ++n) {
@@ -24,27 +30,33 @@ public:
                                  static_cast<double>(FFTSize - 1);
             window_[n] = static_cast<float>(0.5 * (1.0 - std::cos(phase)));
         }
-        magnitudesDb_.fill(-100.0f);
+        reset();
     }
 
+    /// Resets all smoothed bin magnitudes to noiseFloorDb.
+    void reset() noexcept { magnitudesDb_.fill(noiseFloorDb); }
+
+    /// Analyzes one frame of FFTSize samples. releaseCoeff is clamped to [0, 1].
     void processFrame(std::span<const float, FFTSize> samples,
                       float releaseCoeff = 0.85f) noexcept {
+        const float release = std::clamp(releaseCoeff, 0.0f, 1.0f);
+
         for (std::size_t i = 0; i < FFTSize; ++i) {
             fftBuffer_[i] = {static_cast<double>(samples[i] * window_[i]), 0.0};
         }
 
-        dsp::FFT(fftBuffer_, scratch_);
+        dsp::fft(fftBuffer_, scratch_);
 
         constexpr double scale = 4.0 / static_cast<double>(FFTSize);
         for (std::size_t k = 0; k < numBins; ++k) {
             const double mag = std::abs(fftBuffer_[k]) * scale;
-            const float targetDb = static_cast<float>(20.0 * std::log10(std::max(mag, 1e-6)));
+            const float targetDb =
+                static_cast<float>(dsp::math::gainToDb(mag, static_cast<double>(noiseFloorDb)));
 
             if (targetDb > magnitudesDb_[k]) {
                 magnitudesDb_[k] = targetDb;
             } else {
-                magnitudesDb_[k] =
-                    releaseCoeff * magnitudesDb_[k] + (1.0f - releaseCoeff) * targetDb;
+                magnitudesDb_[k] = release * magnitudesDb_[k] + (1.0f - release) * targetDb;
             }
         }
     }

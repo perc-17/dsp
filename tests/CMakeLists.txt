@@ -1,49 +1,31 @@
 include(GoogleTest)
 
-add_executable(TestBiquad
-    TestBiquad.cpp
-)
+if(MSVC)
+    add_compile_options(/W4)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-target_link_libraries(TestBiquad
-    PRIVATE
-        DSP::DSPlib
-        GTest::gtest_main
-)
+function(add_dsp_test target_name source_file)
+    add_executable(${target_name} ${source_file})
+    target_link_libraries(${target_name}
+        PRIVATE
+            DSP::DSPlib
+            GTest::gtest_main
+    )
+    gtest_discover_tests(${target_name})
+endfunction()
 
-gtest_discover_tests(TestBiquad)
-
-add_executable(TestFilterDesign
-    TestFilterDesign.cpp
-)
-
-target_link_libraries(TestFilterDesign
-    PRIVATE
-        DSP::DSPlib
-        GTest::gtest_main
-)
-
-gtest_discover_tests(TestFilterDesign)
-
-add_executable(TestFilterChain
-    TestFilterChain.cpp
-)
-
-target_link_libraries(TestFilterChain
-    PRIVATE
-        DSP::DSPlib
-        GTest::gtest_main
-)
-
-gtest_discover_tests(TestFilterChain)
-
-add_executable(TestParametricEQ
-    TestParametricEQ.cpp
-)
-
-target_link_libraries(TestParametricEQ
-    PRIVATE
-        DSP::DSPlib
-        GTest::gtest_main
-)
-
-gtest_discover_tests(TestParametricEQ)
+add_dsp_test(TestBiquad TestBiquad.cpp)
+add_dsp_test(TestDCBlocker TestDCBlocker.cpp)
+add_dsp_test(TestDryWet TestDryWet.cpp)
+add_dsp_test(TestFFT TestFFT.cpp)
+add_dsp_test(TestFilterChain TestFilterChain.cpp)
+add_dsp_test(TestFilterDesign TestFilterDesign.cpp)
+add_dsp_test(TestFrequencyResponse TestFrequencyResponse.cpp)
+add_dsp_test(TestLFO TestLFO.cpp)
+add_dsp_test(TestMath TestMath.cpp)
+add_dsp_test(TestOnePole TestOnePole.cpp)
+add_dsp_test(TestParametricEQ TestParametricEQ.cpp)
+add_dsp_test(TestSoftClipper TestSoftClipper.cpp)
+add_dsp_test(TestSpectrumAnalyzer TestSpectrumAnalyzer.cpp)

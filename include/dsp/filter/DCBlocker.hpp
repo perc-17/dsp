@@ -38,8 +38,7 @@ public:
         } else {
             cutoffHz_ = std::clamp(cutoffHz, 0.1, maxCutoff);
         }
-        pole_ = static_cast<Sample>(
-            std::exp(-2.0 * std::numbers::pi * cutoffHz_ / sampleRate_));
+        pole_ = static_cast<Sample>(std::exp(-2.0 * std::numbers::pi * cutoffHz_ / sampleRate_));
     }
 
     void reset() noexcept {
