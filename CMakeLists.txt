@@ -43,6 +43,7 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     if(DOXYGEN_FOUND)
         set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile)
         add_custom_target(docs
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen
             COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_IN}
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
             COMMENT "Generiere API-Dokumentation mit Doxygen"
