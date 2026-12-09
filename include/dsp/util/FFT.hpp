@@ -36,8 +36,11 @@ deinterleave(std::span<const T> in, std::span<T> evenOut, std::span<T> oddOut) n
 
 /// In-place radix-2 Cooley-Tukey forward FFT.
 ///
-/// buffer.size() must be 0, 1, or a power of two, and scratch.size() must be at least
-/// buffer.size().
+/// Transforms buffer in place without allocating. buffer.size() must be 0, 1, or a power of two,
+/// and scratch.size() must be at least buffer.size().
+///
+/// @param buffer Input time-domain samples, overwritten with complex frequency bins.
+/// @param scratch Caller-supplied temporary workspace of at least buffer.size() elements.
 inline void fft(std::span<std::complex<double>> buffer,
                 std::span<std::complex<double>> scratch) noexcept {
     const std::size_t n = buffer.size();

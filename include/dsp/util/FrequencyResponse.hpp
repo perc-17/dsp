@@ -9,10 +9,15 @@
 
 namespace dsp {
 
-/// Cascade magnitude response in dB at freqHz for the given sampleRate.
+/// Evaluates the cascade magnitude response in dB at freqHz for the given sampleRate.
 ///
 /// |H|^2 is a quadratic in cos(w), so each frequency requires a single cosine evaluation.
-/// An empty cascade or non-positive sampleRate returns 0 dB.
+/// An empty cascade or non-positive/non-finite sampleRate returns 0 dB.
+///
+/// @param sections Biquad stages in series.
+/// @param sampleRate Sample rate in hertz.
+/// @param freqHz Evaluation frequency in hertz.
+/// @return Combined magnitude response in decibels.
 [[nodiscard]] inline double cascadeMagnitudeDb(std::span<const BiquadCoefficients> sections,
                                                double sampleRate,
                                                double freqHz) noexcept {

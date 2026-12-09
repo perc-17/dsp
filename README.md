@@ -10,6 +10,18 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+### Documentation
+
+API documentation is published via GitHub Pages at [aaronstrachardt.github.io/DSPlib](https://aaronstrachardt.github.io/DSPlib/).
+
+To generate it locally (requires Doxygen and Graphviz):
+
+```sh
+cmake --build build --target docs
+```
+
+Output is written to `docs/doxygen/html/index.html`.
+
 ### API Conventions
 
 - **Namespaces**: Processors and core types live in `dsp::`; filter design factories live in `dsp::filter::`; math helpers live in `dsp::math::`.

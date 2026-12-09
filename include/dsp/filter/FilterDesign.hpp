@@ -305,6 +305,8 @@ template <std::floating_point Sample = float>
 /// @{
 
 /// Butterworth lowpass.
+/// @param sampleRate Sample rate in hertz.
+/// @param cutoffHz Cutoff frequency in hertz.
 /// @param order Order of at least 1.
 /// @throws std::invalid_argument Invalid sample rate, cutoff, or order.
 template <std::floating_point Sample = float>
@@ -320,6 +322,8 @@ butterworthLowpass(double sampleRate, double cutoffHz, int order) {
 }
 
 /// Butterworth highpass.
+/// @param sampleRate Sample rate in hertz.
+/// @param cutoffHz Cutoff frequency in hertz.
 /// @param order Order of at least 1.
 /// @throws std::invalid_argument Invalid sample rate, cutoff, or order.
 template <std::floating_point Sample = float>
@@ -364,7 +368,9 @@ biquad(FilterType type, double sampleRate, double frequencyHz, double q, double 
 /// with one first-order stage; Q is computed per second-order stage and the q argument is ignored.
 /// Every other type is a single second-order section. order is then only range-checked.
 ///
+/// @param type Filter response type.
 /// @param order Order from 1 to 8 (at most four biquad stages).
+/// @param sampleRate Sample rate in hertz.
 /// @param frequencyHz Cutoff, center, or shelf corner frequency in hertz.
 /// @param q Quality factor. Ignored for lowpass and highpass.
 /// @param dbGain Gain in decibels. Used by peaking and both shelves.

@@ -87,6 +87,7 @@ public:
     /// delay state. A thrown exception leaves the previous band in place.
     ///
     /// @param index Band index, from 0 to numBands - 1.
+    /// @param band New band parameters.
     /// @throws std::out_of_range index is out of range.
     /// @throws std::invalid_argument The band fails the checks in dsp::filter::designBand().
     void setBand(std::size_t index, const Band& band) {

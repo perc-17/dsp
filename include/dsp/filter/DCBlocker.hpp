@@ -15,14 +15,19 @@ namespace dsp {
 ///
 /// The pole R is computed from sampleRate and cutoffHz as exp(-2 * pi * cutoffHz / sampleRate).
 /// Non-finite outputs reset the delay state and return 0; subnormals are flushed to 0.
+///
+/// @tparam Sample Floating-point sample type, defaulting to float.
 template <std::floating_point Sample = float>
 class DCBlocker {
 public:
+    /// Constructs a DC blocker configured for sampleRate and cutoffHz.
     explicit DCBlocker(double sampleRate = 48000.0, double cutoffHz = 20.0) noexcept {
         prepare(sampleRate, cutoffHz);
     }
 
     /// Configures sample rate and cutoff frequency and updates the pole coefficient.
+    ///
+    /// Non-finite or non-positive sampleRate keeps the previous sample rate.
     void prepare(double sampleRate, double cutoffHz = 20.0) noexcept {
         if (std::isfinite(sampleRate) && sampleRate > 0.0) {
             sampleRate_ = sampleRate;
@@ -30,7 +35,7 @@ public:
         setCutoff(cutoffHz);
     }
 
-    /// Updates cutoff frequency in hertz, clamped to a stable range below Nyquist.
+    /// Updates cutoff frequency in hertz, clamped to [0.1, 0.49 * sampleRate].
     void setCutoff(double cutoffHz) noexcept {
         const double maxCutoff = 0.49 * sampleRate_;
         if (!std::isfinite(cutoffHz)) {
@@ -41,15 +46,22 @@ public:
         pole_ = static_cast<Sample>(std::exp(-2.0 * std::numbers::pi * cutoffHz_ / sampleRate_));
     }
 
+    /// Clears the delay state. Sample rate and cutoff stay unchanged.
     void reset() noexcept {
         x1_ = Sample {0};
         y1_ = Sample {0};
     }
 
+    /// Returns the configured sample rate in hertz.
     [[nodiscard]] double sampleRate() const noexcept { return sampleRate_; }
+
+    /// Returns the active cutoff frequency in hertz.
     [[nodiscard]] double cutoff() const noexcept { return cutoffHz_; }
+
+    /// Returns the feedback pole coefficient R.
     [[nodiscard]] Sample pole() const noexcept { return pole_; }
 
+    /// Filters one sample.
     [[nodiscard]] Sample processSample(Sample sample) noexcept {
         Sample y = sample - x1_ + pole_ * y1_;
         x1_ = sample;
@@ -64,12 +76,17 @@ public:
         return y;
     }
 
+    /// Filters a block in place.
     void process(std::span<Sample> buffer) noexcept {
         for (Sample& sample : buffer) {
             sample = processSample(sample);
         }
     }
 
+    /// Filters a block into out.
+    ///
+    /// in and out must have the same size. A debug build asserts that. A release build processes
+    /// min(in.size(), out.size()) samples and leaves any extra output samples unchanged.
     void process(std::span<const Sample> in, std::span<Sample> out) noexcept {
         assert(in.size() == out.size());
         const std::size_t n = std::min(in.size(), out.size());

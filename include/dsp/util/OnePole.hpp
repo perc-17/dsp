@@ -11,11 +11,15 @@ namespace dsp {
 ///
 /// processSample() applies current += (target - current) * coeff. coeff is 1 by default, so
 /// the first step reaches the target immediately.
+///
+/// @tparam Sample Floating-point sample type, defaulting to float.
 template <std::floating_point Sample = float>
 class OnePole {
 public:
+    /// Constructs a smoother with current and target at 0 and coeff at 1.
     OnePole() noexcept = default;
 
+    /// Constructs a smoother with both current and target initialized to initialValue.
     explicit OnePole(Sample initialValue) noexcept
         : current_(initialValue), target_(initialValue) {}
 
@@ -37,6 +41,7 @@ public:
     /// Sets the per-step blend coefficient directly, clamped to [0, 1].
     void setCoeff(Sample coeff) noexcept { coeff_ = std::clamp(coeff, Sample {0}, Sample {1}); }
 
+    /// Sets the target value that current glides toward.
     void setTarget(Sample target) noexcept { target_ = target; }
 
     /// Jumps both current and target immediately to value.
@@ -65,8 +70,13 @@ public:
         return current_;
     }
 
+    /// Returns the current smoothed value.
     [[nodiscard]] Sample current() const noexcept { return current_; }
+
+    /// Returns the target value.
     [[nodiscard]] Sample target() const noexcept { return target_; }
+
+    /// Returns the per-step smoothing coefficient in [0, 1].
     [[nodiscard]] Sample coeff() const noexcept { return coeff_; }
 
 private:
