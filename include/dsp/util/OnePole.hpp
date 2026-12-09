@@ -35,9 +35,7 @@ public:
     }
 
     /// Sets the per-step blend coefficient directly, clamped to [0, 1].
-    void setCoeff(Sample coeff) noexcept {
-        coeff_ = std::clamp(coeff, Sample {0}, Sample {1});
-    }
+    void setCoeff(Sample coeff) noexcept { coeff_ = std::clamp(coeff, Sample {0}, Sample {1}); }
 
     void setTarget(Sample target) noexcept { target_ = target; }
 

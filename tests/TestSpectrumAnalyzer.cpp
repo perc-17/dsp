@@ -12,8 +12,8 @@ template <std::size_t FFTSize>
 std::array<float, FFTSize> sineFrame(std::size_t bin, float amplitude = 1.0f) {
     std::array<float, FFTSize> frame {};
     for (std::size_t n = 0; n < FFTSize; ++n) {
-        const double phase = 2.0 * std::numbers::pi * static_cast<double>(bin * n) /
-                             static_cast<double>(FFTSize);
+        const double phase =
+            2.0 * std::numbers::pi * static_cast<double>(bin * n) / static_cast<double>(FFTSize);
         frame[n] = amplitude * static_cast<float>(std::sin(phase));
     }
     return frame;

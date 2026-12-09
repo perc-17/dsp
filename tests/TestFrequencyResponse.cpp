@@ -145,7 +145,8 @@ TEST(FrequencyResponse, CascadeAddsSectionResponsesInDb) {
 
 TEST(FrequencyResponse, MatchesSteadyStateTimeDomainFilter) {
     constexpr double kCutoff = 1000.0;
-    const auto designed = dsp::filter::designBand(FilterType::Lowpass, 4, kSampleRate, kCutoff, 0.707);
+    const auto designed =
+        dsp::filter::designBand(FilterType::Lowpass, 4, kSampleRate, kCutoff, 0.707);
 
     const double freqs[] = {250.0, 1000.0, 2000.0, 4000.0};
     for (const double f : freqs) {

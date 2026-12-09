@@ -62,13 +62,12 @@ public:
 
     /// Replaces the coefficients from BiquadCoefficients. The delay state stays unchanged.
     void setCoefficients(const BiquadCoefficients& coeffs) noexcept {
-        setCoefficients(
-            {static_cast<Sample>(coeffs.b[0]),
-             static_cast<Sample>(coeffs.b[1]),
-             static_cast<Sample>(coeffs.b[2])},
-            {static_cast<Sample>(coeffs.a[0]),
-             static_cast<Sample>(coeffs.a[1]),
-             static_cast<Sample>(coeffs.a[2])});
+        setCoefficients({static_cast<Sample>(coeffs.b[0]),
+                         static_cast<Sample>(coeffs.b[1]),
+                         static_cast<Sample>(coeffs.b[2])},
+                        {static_cast<Sample>(coeffs.a[0]),
+                         static_cast<Sample>(coeffs.a[1]),
+                         static_cast<Sample>(coeffs.a[2])});
     }
 
     /// Filters one sample.

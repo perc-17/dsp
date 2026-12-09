@@ -226,22 +226,23 @@ TEST(FilterDesign, FirstOrderCoeffsMatchConvenience) {
 TEST(FilterDesign, FirstOrderInvalidParameters) {
     EXPECT_TRUE(invalidArgument("Invalid sample rate.",
                                 [] { return dsp::filter::firstOrderLowpass(0.0, kCutoff); }));
-    EXPECT_TRUE(invalidArgument(
-        "Invalid sample rate.",
-        [] { return dsp::filter::firstOrderHighpass(-kSampleRate, kCutoff); }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
+        return dsp::filter::firstOrderHighpass(-kSampleRate, kCutoff);
+    }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
                                 [] { return dsp::filter::firstOrderLowpass(kSampleRate, 0.0); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
         return dsp::filter::firstOrderHighpass(kSampleRate, kSampleRate / 2.0);
     }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        return dsp::filter::firstOrderHighpassCoeffs(
-            kSampleRate, std::numeric_limits<double>::quiet_NaN());
+        return dsp::filter::firstOrderHighpassCoeffs(kSampleRate,
+                                                     std::numeric_limits<double>::quiet_NaN());
     }));
 }
 
 TEST(FilterDesign, ButterworthLowpassOrder2) {
-    FilterChain<double> butter_dc = dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
+    FilterChain<double> butter_dc =
+        dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
     FilterChain<double> butter_cutoff =
         dsp::filter::butterworthLowpass<double>(kSampleRate, kCutoff, 2);
     FilterChain<double> butter_nyquist =
@@ -331,8 +332,8 @@ TEST(FilterDesign, ButterworthInvalidOrder) {
     EXPECT_TRUE(invalidArgument("Invalid order.", [] {
         return dsp::filter::butterworthHighpass(kSampleRate, kCutoff, -1);
     }));
-    EXPECT_TRUE(invalidArgument(
-        "Invalid sample rate.", [] { return dsp::filter::butterworthLowpass(0.0, kCutoff, 2); }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.",
+                                [] { return dsp::filter::butterworthLowpass(0.0, kCutoff, 2); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
         return dsp::filter::butterworthHighpass(kSampleRate, 0.0, 4);
     }));
@@ -458,8 +459,9 @@ TEST(FilterDesign, EveryDesignRejectsZeroQ) {
     };
 
     for (const FilterType type : types) {
-        EXPECT_TRUE(invalidArgument("Invalid Q value.",
-                                    [&] { return dsp::filter::biquad(type, kSampleRate, kCutoff, 0.0); }));
+        EXPECT_TRUE(invalidArgument("Invalid Q value.", [&] {
+            return dsp::filter::biquad(type, kSampleRate, kCutoff, 0.0);
+        }));
     }
 
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
@@ -496,11 +498,12 @@ TEST(FilterDesign, DesignBandLowpassOrder4HasTwoStages) {
         dsp::filter::designBand(FilterType::Lowpass, 4, kSampleRate, kCutoff, kQ);
 
     EXPECT_EQ(designed.stageCount, 2U);
-    expectSameCoefficients(designed.stages[0],
-                           dsp::filter::biquadCoeffs(FilterType::Lowpass,
-                                                     kSampleRate,
-                                                     kCutoff,
-                                                     1.0 / (2.0 * std::sin(std::numbers::pi / 8.0))));
+    expectSameCoefficients(
+        designed.stages[0],
+        dsp::filter::biquadCoeffs(FilterType::Lowpass,
+                                  kSampleRate,
+                                  kCutoff,
+                                  1.0 / (2.0 * std::sin(std::numbers::pi / 8.0))));
     expectSameCoefficients(
         designed.stages[1],
         dsp::filter::biquadCoeffs(FilterType::Lowpass,
