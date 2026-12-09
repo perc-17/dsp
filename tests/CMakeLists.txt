@@ -10,7 +10,7 @@ function(add_dsp_test target_name source_file)
     add_executable(${target_name} ${source_file})
     target_link_libraries(${target_name}
         PRIVATE
-            DSP::DSPlib
+            perc17::dsp
             GTest::gtest_main
     )
     gtest_discover_tests(${target_name})

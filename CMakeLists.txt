@@ -1,24 +1,24 @@
 cmake_minimum_required(VERSION 3.20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(DSPlib
+project(perc17_dsp
     VERSION 0.1.0
     DESCRIPTION "A lightweight C++ DSP Library"
     LANGUAGES CXX
 )
 # Header-only library
-add_library(DSPlib INTERFACE)
-add_library(DSP::DSPlib ALIAS DSPlib)
+add_library(perc17_dsp INTERFACE)
+add_library(perc17::dsp ALIAS perc17_dsp)
 
-target_include_directories(DSPlib
+target_include_directories(perc17_dsp
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
 
-target_compile_features(DSPlib INTERFACE cxx_std_20)
+target_compile_features(perc17_dsp INTERFACE cxx_std_20)
 
-# Tests and docs belong to a standalone DSPlib build. A plugin that pulls this
+# Tests and docs belong to a standalone perc17_dsp build. A plugin that pulls this
 # project in with add_subdirectory should not download googletest.
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     enable_testing()

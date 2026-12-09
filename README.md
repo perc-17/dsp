@@ -1,4 +1,4 @@
-# DSPlib
+# perc17::dsp
 
 A lightweight, header-only C++20 DSP library for learning DSP and building audio plugins.
 
@@ -12,7 +12,7 @@ ctest --test-dir build --output-on-failure
 
 ### Documentation
 
-API documentation is published at [perc17.com/dsplib/docs](https://perc17.com/dsplib/docs/).
+API documentation is published at [perc17.com/docs/dsp](https://perc17.com/docs/dsp/).
 
 To generate it locally (requires Doxygen and Graphviz):
 
